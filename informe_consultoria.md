@@ -6,29 +6,29 @@
 
 ### 1.1. ¿Cuál es la diferencia entre el código que se ejecuta en el navegador del usuario y el que se procesa en la máquina remota?
 
-Cliente: el navegador descarga y ejecuta HTML, CSS y JS. Ese código es visible para el usuario y permite renderizar la interfaz sin volver a consultar al servidor.
+En el cliente, el navegador ejecuta HTML, CSS y JavaScript. Ese código está a la vista de cualquiera, pero permite que la interfaz responda sin volver a consultar al servidor.
 
-Servidor: recibe la petición HTTP y ejecuta el código de servidor (PHP, Python, Java...). Su código nunca es visible, centraliza los datos y la lógica de negocio, y gestiona la autenticación y los permisos.
+En el servidor se ejecuta el código de servidor (PHP, Python, Java...) y lo que sale es ya HTML. Su código nunca se ve, y ahí conviene dejar lo importante: los datos, la lógica de negocio, la autenticación y los permisos.
 
 ### 1.2. ¿Por qué la "regla de oro" de la seguridad web es "nunca confiar en los datos que vienen del cliente"?
 
-Un usuario puede modificar el código del navegador, haciendo que las validaciones en JS sean inseguras. Por eso toda validación de negocio y seguridad debe hacerse en el servidor.
+Porque el cliente no es nuestro: el usuario puede editar el HTML o desactivar JavaScript, así que cualquier validación hecha solo en el navegador se puede saltar. Sirve para avisar, pero la comprobación que decide va siempre en el servidor.
 
 ---
 
 ## 2. Web Estática vs. Dinámica
 
-Estáticas: entregan el mismo fichero HTML a todos los usuarios, sin ningún procesamiento previo. Son simples y fáciles de cachear, pero inflexibles.
+Una web estática entrega el mismo fichero HTML a todos, sin procesarlo. Es rápida y fácil de cachear, pero no se adapta a nadie.
 
-Dinámicas: generan el HTML en el momento de cada petición, adaptando el contenido según el usuario, sus preferencias o los datos almacenados en la base de datos.
+Una web dinámica genera el HTML en cada petición, según el usuario o los datos de la base de datos.
 
-Las aplicaciones modernas combinan ambos modelos: una Single Page Application (React, Vue) en el cliente que consume una API REST en el servidor, la cual devuelve datos en JSON en lugar de HTML completo. Así el servidor se centra en los datos y no en la presentación.
+Hoy suelen mezclarse: una SPA (React, Vue) en el cliente que consume una API REST, la cual devuelve JSON en vez de HTML completo. Así el servidor se ocupa de los datos y no de la presentación.
 
 ### 2.1. ¿Qué ventajas aporta la generación dinámica de páginas web al modelo de negocio del cliente (tienda online) frente a una web estática tradicional?
 
 - Productos, precios y stock salen de la base de datos, sin reeditar ficheros HTML.
 - Cada cliente ve su propio carrito, sus pedidos y su área personal.
-- Permite registrar pedidos y descontar stock en tiempo real.
+- Se pueden registrar pedidos y descontar stock en tiempo real.
 - Con miles de productos basta una plantilla, en vez de un .html por producto.
 
 ---
@@ -37,19 +37,17 @@ Las aplicaciones modernas combinan ambos modelos: una Single Page Application (R
 
 ### 3.1. ¿Cuál es el rol de un servidor web (como Apache o Nginx)?
 
-Recibe la solicitud. Si es un archivo estático (imagen, CSS), el servidor web lo entrega directamente (lo cual hace rapidísimo). Si es un archivo PHP, se lo envía a PHP-FPM a través de un socket para que este lo procese y le devuelva el resultado.
+Recibe la solicitud y decide qué hacer con ella. Si es un archivo estático lo entrega tal cual, y por eso es tan rápido: no interpreta nada. Si es PHP, se lo pasa a PHP-FPM por un socket para que lo procese y le devuelva el resultado.
 
 ### 3.2. ¿Por qué es técnicamente mejor utilizar un sistema de ejecución moderno como PHP-FPM (pool de procesos) en lugar del antiguo modelo CGI?
 
-El CGI es simple pero enormemente ineficiente: por cada petición lanza un proceso nuevo del sistema operativo, y crear un proceso tiene un coste altísimo.
+El CGI lanza un proceso nuevo por cada petición, y abrir un proceso cuesta caro. Un paso intermedio fue mod_php, que mete el intérprete dentro de Apache; sigue siendo lo que trae XAMPP, pero en producción se ha dejado de lado por seguridad.
 
-PHP-FPM mantiene un pool de procesos PHP siempre listos que se reutilizan entre peticiones. Ese salto, de crear un proceso por petición a tener un pool preparado, supuso una mejora de rendimiento de varios órdenes de magnitud.
-
-Además ofrece una excelente gestión de memoria bajo mucha carga, permite que el servidor web haga lo que mejor sabe hacer (servir archivos estáticos) y admite pools de procesos aislados, útil si se manejan varios sitios web en el mismo servidor por seguridad.
+PHP-FPM mantiene un pool de procesos siempre listos que se reutilizan entre peticiones, lo que mejoró el rendimiento en varios órdenes de magnitud. Además gestiona mejor la memoria bajo carga y admite pools aislados si conviven varios sitios en la misma máquina.
 
 ### 3.3. ¿Qué papel juega un framework como Laravel cubriendo tareas propias de un servidor de aplicaciones?
 
-Apache o Nginx sirven contenido HTTP y delegan el procesamiento dinámico a PHP-FPM. Un servidor de aplicaciones gestiona el ciclo de vida de la aplicación, los pools de conexiones a base de datos, las transacciones, la inyección de dependencias y la seguridad, como Tomcat en Java EE. En PHP, Laravel con PHP-FPM cubre muchas de estas responsabilidades a nivel de framework.
+Apache y Nginx sirven HTTP y delegan lo dinámico en PHP-FPM; de la aplicación no se ocupan. Un servidor de aplicaciones sí: ciclo de vida de la aplicación, pools de conexiones a base de datos, transacciones, inyección de dependencias y seguridad, como Tomcat en Java EE. En PHP ese papel lo cubre Laravel desde el propio framework, así que no hace falta uno aparte.
 
 ---
 
@@ -57,18 +55,16 @@ Apache o Nginx sirven contenido HTTP y delegan el procesamiento dinámico a PHP-
 
 ### 4.1. ¿Por qué se eligen PHP y Laravel 12 como ecosistema de desarrollo para su proyecto?
 
-Existen otras alternativas de backend como Python/Django, Node.js o Ruby on Rails. Se elige PHP porque aproximadamente el 80 % de los sitios web del mundo lo usan como lenguaje de servidor, lo que garantiza soporte, hosting barato y profesionales disponibles, y porque Laravel es el framework PHP más popular del mundo.
+Django, Node.js o Ruby on Rails son alternativas válidas. Recomendamos PHP por una razón práctica: lo usa cerca del 80 % de los sitios web del mundo, lo que significa soporte, hosting barato y profesionales fáciles de encontrar. Y dentro de PHP, Laravel es el framework más popular.
 
-Laravel 12 consolida su posición como el framework PHP más demandado, evolucionando hacia la simplificación, el alto rendimiento y una arquitectura nativa para la nube. Elegirlo es una decisión estratégica fundamentada en la productividad y la seguridad.
+Laravel 12 evoluciona hacia la simplificación, el alto rendimiento y una arquitectura pensada para la nube. No es moda: es productividad y seguridad.
 
 ### 4.2. Ventajas clave de Laravel 12
 
-Patrón MVC integrado
+**Patrón MVC integrado.** El Modelo (Eloquent ORM) lleva los datos, la Vista (Blade) la interfaz y el Controlador las peticiones HTTP. El código queda más fácil de mantener y escalar.
 
-Laravel 12 implementa una separación radical de responsabilidades: el Modelo (Eloquent ORM) para los datos, la Vista (Blade) para la interfaz y el Controlador orquestando las peticiones HTTP. Esto mejora la mantenibilidad y la escalabilidad del código.
+**Seguridad por defecto.** Protege de serie frente a XSS, inyecciones SQL y CSRF sin configurar nada. En una tienda que maneja pedidos y datos de clientes, eso pesa.
 
-Seguridad por defecto
-
-El framework gestiona protección nativa contra amenazas comunes como XSS, inyecciones SQL y falsificación de peticiones CSRF, sin que se configure explícitamente, lo que garantiza aplicaciones robustas desde el inicio.
+**Ecosistema.** Artisan genera código desde la consola, las migrations versionan el esquema de la base de datos, los middleware centralizan la autenticación, y paquetes como Breeze o Sanctum evitan partir de cero.
 
 ---
